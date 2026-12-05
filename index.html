@@ -362,7 +362,7 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
 
       <div class="upload" style="margin-top:24px">
         <p><strong>Record it here</strong></p>
-        <p class="hint">Uses your device camera. Nothing leaves this page.</p>
+        <p class="hint" id="camnote">Uses your device camera. Nothing leaves this page.</p>
         <button class="filelabel" id="camstart" type="button" style="border:0;font-family:inherit">Enable camera</button>
         <div id="campanel" hidden style="width:100%;display:flex;flex-direction:column;gap:12px;align-items:center">
           <div class="camwrap"><video id="campreview" playsinline muted></video><div class="camguide" aria-hidden="true"></div></div>
@@ -382,8 +382,8 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
       <div class="care" style="margin-top:22px">
         <h2>Non-urgent advice: about this prototype</h2>
         <div class="care-body">
-          <p>This page is the patient side, built to show how the service would work. The vision agent behind it is real and running, and the results on the next screen are genuine assessments it produced.</p>
-          <p>This page is not yet connected to it, so your own video will not be scored here.</p>
+          <p id="wired-a">This page is the patient side, built to show how the service would work. The vision agent behind it is real and running, and the results on the next screen are genuine assessments it produced.</p>
+          <p id="wired-b">This page is not yet connected to it, so your own video will not be scored here.</p>
         </div>
       </div>
 
@@ -443,6 +443,18 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
 
   var STEPS=["Cap removed","Shaken","Held upright","Posture","Breathe out first",
              "Lip seal","Press and breath together","Length of breath in","Breath hold","Breathe out away"];
+
+  /* ---- Backend ----
+     One Google Apps Script web app does three things: it writes the recorded
+     clip into the Drive folder the Viso agent watches, it catches the webhook
+     Viso sends back when the review is done, and it hands that verdict to this
+     page when asked. Empty string means not wired yet, and the page falls back
+     to showing the stored assessments. */
+  var BACKEND = "";
+
+  var clip = null;           // {blob, type, name} waiting to be checked
+  var POLL_EVERY = 5000;     // Viso polls its watched folder every 15s to 5min
+  var POLL_FOR   = 360000;   // give the whole round trip six minutes
 
   var CASES=[
     {id:"ITM-0005",chip:"All correct",v:"correct",head:"Correct technique",
@@ -653,14 +665,154 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
   }
 
   var LINES=["Reading frames","Finding the inhaler","Timing the press","Measuring the breath in","Writing your report"];
+
   function runScan(){
-    var i=0,log=document.getElementById("scanlog");
+    var log=document.getElementById("scanlog");
+    if(BACKEND && clip){ realScan(log); return; }
+    var i=0;
     log.textContent=LINES[0];
     var t=setInterval(function(){
       i++;
       if(i<LINES.length){log.textContent=LINES[i];}
       else{clearInterval(t);show("result");}
     },640);
+  }
+
+  /* ---- The real round trip ----
+     Up to the Apps Script, into the watched Drive folder, through the Viso
+     agent, back out through the webhook, and down to us on the next poll. */
+  function realScan(log){
+    log.textContent="Uploading your video";
+
+    toBase64(clip.blob).then(function(b64){
+      return post({mode:"upload", type:clip.type, data:b64});
+    }).then(function(r){
+      if(!r||!r.ok) throw new Error((r&&r.error)||"upload refused");
+      log.textContent="Waiting for the vision agent";
+      return poll(r.ref, Date.now(), log);
+    }).then(function(r){
+      show("result");
+      showLive(r);
+    }).catch(function(e){
+      log.textContent="";
+      show("result");
+      showFallback(e&&e.message);
+    });
+  }
+
+  function toBase64(blob){
+    return new Promise(function(res,rej){
+      var fr=new FileReader();
+      fr.onerror=function(){rej(new Error("could not read the recording"));};
+      fr.onload=function(){ res(String(fr.result).split(",")[1]); };
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  /* text/plain on purpose: it keeps the browser from sending a CORS preflight
+     that Apps Script has no way to answer. */
+  function post(obj){
+    return fetch(BACKEND,{
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(obj)
+    }).then(function(r){return r.json();});
+  }
+
+  function poll(ref, started, log){
+    return fetch(BACKEND+"?ref="+encodeURIComponent(ref))
+      .then(function(r){return r.json();})
+      .then(function(r){
+        if(r && r.ready) return r;
+        var waited=Math.round((Date.now()-started)/1000);
+        if(Date.now()-started > POLL_FOR) throw new Error("the agent did not answer in time");
+        log.textContent="Waiting for the vision agent ("+waited+"s)";
+        return new Promise(function(res){
+          setTimeout(function(){ res(poll(ref, started, log)); }, POLL_EVERY);
+        });
+      });
+  }
+
+  /* Viso's payload shape is set by the agent's output fields, so read it
+     defensively: take what we recognise, and show the rest as it came. */
+  function showLive(r){
+    var res=r.result||{};
+    var marks=[],measures={},good=0,bad=0,unseen=0;
+    var steps=res.steps||res.items||res.fields||null;
+
+    for(var i=0;i<10;i++){
+      var st=steps&&(steps[i]||steps[String(i+1)]||steps["step_"+(i+1)]);
+      var m="wait";
+      if(st){
+        var val=(typeof st==="string")?st:(st.verdict||st.result||st.value||st.status||"");
+        val=String(val).toLowerCase();
+        if(/correct|pass|yes|true|ok/.test(val)) m="ok";
+        else if(/incorrect|fail|no|false|wrong/.test(val)) m="bad";
+        if(st && st.measure) measures[i]=String(st.measure);
+      }
+      marks.push(m);
+      if(m==="ok") good++; else if(m==="bad") bad++; else unseen++;
+    }
+
+    var v = unseen ? "incomplete" : (bad ? "incorrect" : "correct");
+    var live={
+      id:r.ref, chip:"Your attempt", v:v,
+      head: v==="correct" ? "Correct technique"
+           : v==="incorrect" ? (bad===1?"One thing to fix":bad+" things to fix")
+           : "Check could not be finished",
+      blurb: v==="correct" ? "All ten steps done properly. There is nothing you need to change."
+           : v==="incorrect" ? good+" steps were right. The ones marked below need changing."
+           : "Some steps could not be seen, so this will not be recorded as correct.",
+      marks:marks, measures:measures, counts:[good,bad,unseen], fixes:[],
+      meta:"Returned by the vision agent"+(r.status?(" as <strong>"+esc(r.status)+"</strong>"):"")+"."
+    };
+
+    CASES.unshift(live);
+    rebuildChips();
+    render(0);
+    rawPanel(r);
+  }
+
+  function showFallback(why){
+    var note=document.getElementById("livenote");
+    if(!note){
+      note=document.createElement("div");
+      note.id="livenote"; note.className="care care-urgent";
+      note.style.marginBottom="18px";
+      document.getElementById("s-result").insertBefore(note, document.getElementById("cases"));
+    }
+    note.innerHTML='<h2>Your video was not checked</h2><div class="care-body"><p></p></div>';
+    note.querySelector("p").textContent =
+      (why||"The check could not be completed.")+" The assessments below are earlier real ones from the same agent.";
+  }
+
+  function rawPanel(r){
+    var old=document.getElementById("rawpanel");
+    if(old) old.parentNode.removeChild(old);
+    var d=document.createElement("details");
+    d.id="rawpanel"; d.style.marginTop="18px";
+    var sm=document.createElement("summary");
+    sm.textContent="What the agent sent back";
+    sm.style.cursor="pointer";
+    var pre=document.createElement("pre");
+    pre.style.cssText="white-space:pre-wrap;word-break:break-word;font-size:.8rem;background:var(--grey-5);padding:12px;border-radius:4px;overflow-x:auto";
+    pre.textContent=JSON.stringify(r.result,null,2);
+    d.appendChild(sm); d.appendChild(pre);
+    document.getElementById("meta").parentNode.insertBefore(d, document.getElementById("meta"));
+  }
+
+  function esc(t){ var d=document.createElement("div"); d.textContent=String(t); return d.innerHTML; }
+
+  function rebuildChips(){
+    var box=document.getElementById("cases");
+    box.innerHTML="";
+    CASES.forEach(function(c,i){
+      var b=document.createElement("button");
+      b.type="button"; b.textContent=c.chip;
+      b.setAttribute("aria-pressed", i===0?"true":"false");
+      b.addEventListener("click",function(){render(i);});
+      box.appendChild(b);
+    });
   }
 
   function render(idx){
@@ -723,14 +875,7 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
       "Assessment <strong>"+c.id+"</strong>. "+c.meta+" Produced by the One Breath vision agent running on viso.ai.";
   }
 
-  var cases=document.getElementById("cases");
-  CASES.forEach(function(c,i){
-    var b=document.createElement("button");
-    b.type="button"; b.textContent=c.chip;
-    b.setAttribute("aria-pressed", i===0?"true":"false");
-    b.addEventListener("click",function(){render(i);});
-    cases.appendChild(b);
-  });
+  rebuildChips();
 
   document.addEventListener("click",function(e){
     var t=e.target.closest("[data-go]");
@@ -740,6 +885,7 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
   var vid=document.getElementById("vid");
   if(vid) vid.addEventListener("change",function(){
     var f=vid.files&&vid.files[0];
+    clip=f?{blob:f,type:f.type||"video/mp4",name:f.name}:null;
     document.getElementById("picked").textContent=f?("Added: "+f.name):"";
   });
 
@@ -788,6 +934,7 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
         prev.parentNode.removeAttribute("data-rec");
         recBtn.textContent="Start recording";
         var blob=new Blob(chunks,{type:rec.mimeType||"video/webm"});
+        clip={blob:blob,type:blob.type,name:"recording"};
         document.getElementById("picked").textContent=
           "Recorded "+Math.round(blob.size/1024)+" KB. Ready to check.";
         stream.getTracks().forEach(function(t){t.stop();});
@@ -800,6 +947,15 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
       timer=setInterval(function(){ n++; recBtn.textContent="Stop recording ("+n+"s)"; if(n>=45) rec.stop(); },1000);
     });
   })();
+
+  /* Once the backend is wired, the page stops being a mock-up and starts
+     sending real video somewhere, so say so plainly. */
+  if(BACKEND){
+    var cn=document.getElementById("camnote");
+    if(cn) cn.textContent="Uses your device camera. Your video is sent for checking and is not kept on this page.";
+    var wb=document.getElementById("wired-b");
+    if(wb) wb.textContent="Your own video is sent to that agent and scored by it. This is a prototype, so do not rely on the result.";
+  }
 
   render(0);
   show("start");
