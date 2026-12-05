@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>One Breath</title>
+<meta name="description" content="Check your asthma inhaler technique. Learn the ten steps, film one puff, and see which steps were done correctly.">
+<meta name="theme-color" content="#005eb8">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+</style>
+</head>
+<body>
+<style>
+/* Layout: full-width colour bands, one 37rem content column, a linear four-step service flow.
+   Single committed light theme, as a UK health service page is. */
+:root{
+  --blue:#005eb8;
+  --dark-blue:#003087;
+  --bright-blue:#0072ce;
+  --green:#007f3b;
+  --green-hover:#00662f;
+  --green-shadow:#00401e;
+  --yellow:#ffeb3b;
+  --red:#d5281b;
+  --warm-yellow:#ffb81c;
+  --black:#212b32;
+  --grey-1:#4c6272;
+  --grey-3:#aeb7bd;
+  --grey-4:#d8dde0;
+  --grey-5:#f0f4f5;
+  --white:#ffffff;
+  --font:Frutiger,"Frutiger W01",Arial,Helvetica,sans-serif;
+  color-scheme:light;
+}
+
+*{box-sizing:border-box}
+body{background:var(--white);color:var(--black);font-family:var(--font);font-size:16px;line-height:1.5}
+@media(min-width:40.0625em){body{font-size:19px;line-height:1.47}}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:20;background:var(--blue)}
+
+h1,h2,h3{margin:0;color:var(--black);font-weight:700;text-wrap:balance}
+h1{font-size:2rem;line-height:1.09;letter-spacing:-0.01em}
+@media(min-width:40.0625em){h1{font-size:2.6rem}}
+h2{font-size:1.5rem;line-height:1.15}
+@media(min-width:40.0625em){h2{font-size:1.75rem}}
+h3{font-size:1.15rem;line-height:1.2}
+p{margin:0}
+ul,ol{margin:0}
+
+.wrap{
+  width:100%;max-width:37rem;margin-inline:auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+
+:where(a,button,input,label,summary):focus-visible{
+  outline:4px solid transparent;
+  background:var(--yellow);
+  color:var(--black);
+  box-shadow:0 -2px var(--yellow),0 4px var(--black);
+  text-decoration:none;
+}
+
+/* Header band */
+.masthead{background:var(--blue);color:var(--white)}
+.masthead .wrap{padding-block:14px;display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;flex:none}
+.logo svg{display:block;width:34px;height:34px;flex:none}
+.logo b{font-size:1.32rem;font-weight:700;letter-spacing:-0.025em;line-height:1}
+.masthead .service{
+  font-size:.96rem;font-weight:600;line-height:1.15;
+  border-left:2px solid rgba(255,255,255,.45);padding-left:12px;
+}
+
+/* Progress stepper */
+.rail{background:var(--grey-5);border-bottom:1px solid var(--grey-4)}
+.rail .wrap{padding-block:14px}
+.rail ol{display:flex;list-style:none;padding:0;counter-reset:n}
+.rail li{
+  flex:1;min-width:0;position:relative;
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+}
+.rail li::before{
+  content:"";position:absolute;top:calc(1.1rem - 2px);right:50%;width:100%;height:4px;
+  background:var(--grey-3);z-index:0;
+}
+.rail li:first-child::before{display:none}
+.rail li[data-done]::before,.rail li[data-on]::before{background:var(--green)}
+.rail .dot{
+  position:relative;z-index:1;width:2.2rem;height:2.2rem;border-radius:50%;
+  display:grid;place-items:center;font-size:.92rem;font-weight:700;
+  background:var(--white);color:var(--grey-1);box-shadow:inset 0 0 0 3px var(--grey-3);
+}
+.rail li[data-done] .dot{background:var(--green);color:var(--white);box-shadow:none;font-size:1.05rem}
+.rail li[data-on] .dot{background:var(--white);color:var(--green);box-shadow:inset 0 0 0 4px var(--green)}
+.rail .lbl{
+  font-size:.7rem;font-weight:700;color:var(--grey-1);text-align:center;line-height:1.2;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline:2px;
+}
+.rail li[data-done] .lbl,.rail li[data-on] .lbl{color:var(--green)}
+@media(min-width:26em){.rail .lbl{font-size:.78rem}}
+
+main .wrap{padding-block:30px 48px;display:flex;flex-direction:column;gap:24px}
+.lede{font-size:1.18rem;line-height:1.42}
+.hint{color:var(--grey-1);font-size:.95rem}
+
+/* NHS-style action button: solid green with a hard bottom edge */
+.btn{
+  display:block;width:100%;border:2px solid transparent;border-radius:4px;cursor:pointer;
+  background:var(--green);color:var(--white);box-shadow:0 4px 0 var(--green-shadow);
+  font-family:inherit;font-size:1.18rem;font-weight:600;line-height:1.3;
+  padding:12px 16px;min-height:52px;text-align:center;margin-bottom:4px;
+}
+.btn:hover{background:var(--green-hover)}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn-secondary{background:var(--white);color:var(--blue);border-color:var(--blue);box-shadow:0 4px 0 var(--grey-4)}
+.btn-secondary:hover{background:var(--grey-5)}
+.btn-row{display:flex;flex-direction:column;gap:12px}
+
+/* Care card: solid colour header block over a bordered body */
+.care{border-radius:4px;overflow:hidden}
+.care > h2,.care > h3{background:var(--blue);color:var(--white);padding:14px 18px;font-size:1.3rem}
+.care-urgent > h2{background:var(--red)}
+.care-body{border:1px solid var(--grey-4);border-top:0;padding:18px;display:flex;flex-direction:column;gap:12px}
+
+/* Warning callout */
+.warn{border:5px solid var(--black);padding:18px;border-radius:4px;display:flex;flex-direction:column;gap:8px}
+.warn strong{font-size:1.2rem}
+
+.inset{border-left:10px solid var(--grey-3);padding:4px 0 4px 18px;display:flex;flex-direction:column;gap:9px}
+
+/* Illustrated steps, as a swipeable track */
+.steps{
+  list-style:none;padding:0;margin:0;
+  display:flex;gap:12px;
+  overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.steps::-webkit-scrollbar{display:none}
+@media(prefers-reduced-motion:reduce){.steps{scroll-behavior:auto}}
+.steps li{
+  flex:0 0 100%;min-width:0;scroll-snap-align:center;
+  border:1px solid var(--grey-4);border-radius:4px;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.steps .art{
+  background:var(--grey-5);border-bottom:1px solid var(--grey-4);
+  display:flex;align-items:center;justify-content:center;
+  flex:0 0 200px;height:200px;min-height:0;overflow:hidden;
+}
+@media(min-width:26em){.steps .art{flex-basis:240px;height:240px}}
+.steps img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+.steps .txt{padding:14px 16px;display:grid;grid-template-columns:2.2rem 1fr;gap:13px;align-items:start;flex:1 1 auto;min-height:0}
+
+/* Track controls */
+.track-bar{display:flex;align-items:center;gap:12px;margin-top:14px}
+.track-bar button{
+  flex:none;width:3rem;height:3rem;border-radius:50%;cursor:pointer;
+  border:2px solid var(--blue);background:var(--white);color:var(--blue);
+  font-size:1.3rem;font-weight:700;line-height:1;display:grid;place-items:center;font-family:inherit;
+}
+.track-bar button:hover:not(:disabled){background:var(--blue);color:var(--white)}
+.track-bar button:disabled{border-color:var(--grey-3);color:var(--grey-3);cursor:default}
+.track-bar .count{flex:1;text-align:center;font-weight:700;font-size:.98rem}
+.pips{display:flex;gap:6px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.pips i{width:8px;height:8px;border-radius:50%;background:var(--grey-3);display:block}
+.pips i[data-on]{background:var(--blue);transform:scale(1.35)}
+.steps .num{
+  background:var(--blue);color:var(--white);font-weight:700;font-size:.92rem;
+  width:2.2rem;height:2.2rem;border-radius:50%;display:grid;place-items:center;
+}
+.steps b{display:block;font-size:1.08rem}
+.steps small{display:block;color:var(--grey-1);font-size:.95rem;line-height:1.42;margin-top:3px}
+.steps li.key{border-color:var(--blue);border-width:2px}
+.steps li.key .num{background:var(--green)}
+.flag{
+  display:inline-block;background:var(--green);color:var(--white);
+  font-size:.68rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+  padding:3px 8px;border-radius:3px;margin-top:8px;
+}
+
+/* Drawing primitives */
+.ln{fill:none;stroke:#005eb8;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.fillblue{fill:#005eb8}
+.fillwhite{fill:#ffffff}
+.air{fill:none;stroke:#007f3b;stroke-width:3;stroke-linecap:round;stroke-dasharray:7 7}
+.bad{fill:none;stroke:#d5281b;stroke-width:3.2;stroke-linecap:round}
+
+@keyframes capoff{0%,18%{transform:translate(0,0)}42%,78%{transform:translate(-24px,16px)}100%{transform:translate(0,0)}}
+@keyframes shakeit{0%,100%{transform:translateY(0)}25%{transform:translateY(-7px)}75%{transform:translateY(7px)}}
+@keyframes flipup{0%,12%{transform:rotate(165deg)}45%,100%{transform:rotate(0deg)}}
+@keyframes tiltup{0%,15%{transform:rotate(17deg)}48%,100%{transform:rotate(0deg)}}
+@keyframes puff{0%{stroke-dashoffset:48;opacity:0}25%{opacity:1}100%{stroke-dashoffset:-48;opacity:0}}
+@keyframes drawin{0%{stroke-dashoffset:60;opacity:0}20%{opacity:1}100%{stroke-dashoffset:-60;opacity:0}}
+@keyframes pressdown{0%,30%{transform:translateY(0)}45%,62%{transform:translateY(7px)}100%{transform:translateY(0)}}
+@keyframes sealin{0%,20%{transform:translateX(16px)}55%,100%{transform:translateX(0)}}
+@keyframes sweep{0%{stroke-dashoffset:126}100%{stroke-dashoffset:0}}
+@keyframes blink{0%,70%{opacity:0}80%,100%{opacity:1}}
+
+.a-cap{animation:capoff 3.2s ease-in-out infinite}
+.a-shake{animation:shakeit .55s ease-in-out infinite;transform-origin:center}
+.a-flip{animation:flipup 3.4s ease-in-out infinite;transform-origin:71px 52px}
+.a-tilt{animation:tiltup 3.4s ease-in-out infinite;transform-origin:50px 100px}
+.airhead{fill:#007f3b}
+.a-puff{animation:puff 2.4s linear infinite}
+.a-in{animation:drawin 2.4s linear infinite}
+.a-in2{animation:drawin 3.4s linear infinite}
+.a-press{animation:pressdown 2.4s ease-in-out infinite}
+.a-seal{animation:sealin 3s ease-in-out infinite}
+.a-sweep{animation:sweep 3.4s linear infinite;stroke-dasharray:126}
+.a-blink{animation:blink 3.4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){
+  .a-cap,.a-shake,.a-flip,.a-tilt,.a-puff,.a-in,.a-in2,.a-press,.a-seal,.a-sweep,.a-blink{animation:none}
+  .a-puff,.a-in,.a-in2{stroke-dashoffset:0;opacity:1}
+}
+
+/* Upload */
+.upload{border:3px dashed var(--grey-3);border-radius:4px;background:var(--grey-5);padding:28px 18px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.filelabel{
+  display:inline-block;background:var(--green);color:var(--white);font-weight:600;font-size:1.05rem;
+  border-radius:4px;padding:12px 24px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 var(--green-shadow);
+}
+.filelabel:hover{background:var(--green-hover)}
+.camwrap{position:relative;width:100%;max-width:22rem;aspect-ratio:3/4;background:var(--black);border-radius:4px;overflow:hidden}
+.camwrap video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.camguide{position:absolute;inset:11% 13% 16%;border:3px dashed rgba(255,255,255,.75);border-radius:6px;pointer-events:none}
+.camwrap[data-rec]::after{content:"REC";position:absolute;top:10px;left:10px;background:var(--red);color:#fff;font-size:.72rem;font-weight:700;padding:4px 9px;border-radius:3px;letter-spacing:.05em}
+
+/* Checking */
+.scan{padding:34px 0;display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center}
+.bar{width:100%;max-width:19rem;height:8px;background:var(--grey-4);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:32%;background:var(--blue);animation:slide 1.3s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-110%)}100%{transform:translateX(370%)}}
+@media(prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
+.scanlog{font-weight:600;min-height:1.4em}
+
+/* Result */
+.verdict{border-radius:4px;overflow:hidden}
+.verdict .head{padding:16px 18px;color:var(--white);font-size:1.35rem;font-weight:700}
+.v-correct .head{background:var(--green)}
+.v-incorrect .head{background:var(--red)}
+.v-incomplete .head{background:var(--warm-yellow);color:var(--black)}
+.verdict .body{border:1px solid var(--grey-4);border-top:0;padding:16px 18px}
+
+.tally{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tally div{border:1px solid var(--grey-4);border-radius:4px;padding:13px 8px;text-align:center;min-width:0}
+.tally b{display:block;font-size:1.85rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.tally small{display:block;font-size:.76rem;font-weight:600;color:var(--grey-1);margin-top:6px;line-height:1.25}
+
+.results{list-style:none;padding:0;border-top:1px solid var(--grey-4)}
+.results li{display:grid;grid-template-columns:1.7rem 1fr auto;gap:12px;align-items:start;padding:13px 0;border-bottom:1px solid var(--grey-4)}
+.mark{width:1.7rem;height:1.7rem;border-radius:50%;display:grid;place-items:center;font-size:.9rem;font-weight:700;color:var(--white)}
+.m-ok{background:var(--green)}
+.m-bad{background:var(--red)}
+.m-wait{background:var(--warm-yellow);color:var(--black)}
+.results .name{font-size:1rem}
+.results em{display:block;font-style:normal;color:var(--grey-1);font-size:.88rem;margin-top:1px}
+.measure{font-size:.85rem;font-weight:600;color:var(--grey-1);font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:4px}
+
+.cases{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.cases button{
+  scroll-snap-align:start;flex:none;cursor:pointer;font-family:inherit;font-size:.92rem;font-weight:600;
+  border:2px solid var(--grey-3);background:var(--white);color:var(--grey-1);
+  border-radius:4px;padding:9px 15px;min-height:44px;white-space:nowrap;
+}
+.cases button[aria-pressed=true]{border-color:var(--blue);color:var(--white);background:var(--blue)}
+
+.meta{border-top:1px solid var(--grey-4);padding-top:16px;font-size:.92rem;color:var(--grey-1)}
+.meta strong{color:var(--black)}
+
+footer{background:var(--grey-5);border-top:4px solid var(--blue);margin-top:10px}
+footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;font-size:.92rem;color:var(--grey-1)}
+</style>
+
+<header class="masthead">
+  <div class="wrap">
+    <span class="logo">
+      <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <circle cx="20" cy="20" r="19" fill="#ffffff"></circle>
+        <path d="M11 25.5c0-5 3.2-8.2 7.1-8.2 2.6 0 4.2 1.5 4.2 3.4 0 1.7-1.2 2.9-2.8 2.9-1.4 0-2.4-.9-2.4-2.1 0-.9.5-1.6 1.2-1.9"
+              fill="none" stroke="#005eb8" stroke-width="2.6" stroke-linecap="round"></path>
+        <path d="M14.5 12.5c2.6-1.6 6.1-1.8 9 .1 3.2 2.1 4.6 5.6 4.1 8.9"
+              fill="none" stroke="#005eb8" stroke-width="2.6" stroke-linecap="round"></path>
+      </svg>
+      <b>One&nbsp;Breath</b>
+    </span>
+    <span class="service">Inhaler technique check</span>
+  </div>
+</header>
+
+<nav class="rail" aria-label="Progress">
+  <div class="wrap">
+    <ol id="rail">
+      <li data-step="start" data-on><span class="dot">1</span><span class="lbl">Start</span></li>
+      <li data-step="learn"><span class="dot">2</span><span class="lbl">The steps</span></li>
+      <li data-step="film"><span class="dot">3</span><span class="lbl">Film it</span></li>
+      <li data-step="result"><span class="dot">4</span><span class="lbl">Result</span></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+
+    <!-- START -->
+    <section id="s-start">
+      <h1>Check you are using your inhaler properly</h1>
+      <p class="lede" style="margin-top:14px">About 8 in 10 people use a reliever inhaler incorrectly. Most are never told. Film one puff on your phone and have your technique checked, step by step.</p>
+
+      <div class="care" style="margin-top:24px">
+        <h2>Non-urgent advice: who this is for</h2>
+        <div class="care-body">
+          <p>Use this check if you have been given a <strong>pressurised reliever inhaler</strong>, the kind you press and breathe in at the same time.</p>
+          <p>It takes about three minutes. You will need your inhaler with you.</p>
+        </div>
+      </div>
+
+      <div class="warn" style="margin-top:20px">
+        <strong>Important</strong>
+        <p>If you are struggling to breathe now, do not use this page. Take your reliever as you normally would and get medical help.</p>
+      </div>
+
+      <div class="btn-row" style="margin-top:26px">
+        <button class="btn" data-go="learn">Start now</button>
+        <button class="btn btn-secondary" data-go="result">See an example result</button>
+      </div>
+    </section>
+
+    <!-- LEARN -->
+    <section id="s-learn" hidden>
+      <h1>How to use your inhaler</h1>
+      <p class="lede" style="margin-top:12px">Ten steps. Swipe through them with your inhaler in your hand.</p>
+      <ul class="steps" id="howto" style="margin-top:20px"></ul>
+      <div class="track-bar">
+        <button type="button" id="prev" aria-label="Previous step">&#8592;</button>
+        <span class="count" id="count">Step 1 of 10</span>
+        <button type="button" id="next" aria-label="Next step">&#8594;</button>
+      </div>
+      <div class="pips" id="pips" aria-hidden="true"></div>
+      <div class="btn-row" style="margin-top:26px">
+        <button class="btn" data-go="film">Continue</button>
+        <button class="btn btn-secondary" data-go="start">Back</button>
+      </div>
+    </section>
+
+    <!-- FILM -->
+    <section id="s-film" hidden>
+      <h1>Film one puff</h1>
+      <p class="lede" style="margin-top:12px">Two things decide whether the check can read your video.</p>
+
+      <div class="inset" style="margin-top:22px">
+        <p><strong>Prop your phone at chest height</strong> and stand back about two metres, so your head, both shoulders and both hands are all in shot.</p>
+        <p><strong>Keep the inhaler at your lips for the whole breath in.</strong> Taking it away early is the most common reason a check cannot be finished.</p>
+      </div>
+
+      <div class="upload" style="margin-top:24px">
+        <p><strong>Record it here</strong></p>
+        <p class="hint">Uses your device camera. Nothing leaves this page.</p>
+        <button class="filelabel" id="camstart" type="button" style="border:0;font-family:inherit">Enable camera</button>
+        <div id="campanel" hidden style="width:100%;display:flex;flex-direction:column;gap:12px;align-items:center">
+          <div class="camwrap"><video id="campreview" playsinline muted></video><div class="camguide" aria-hidden="true"></div></div>
+          <button class="btn" id="camrec" type="button" style="max-width:19rem">Start recording</button>
+        </div>
+        <p class="hint" id="camerr" aria-live="polite"></p>
+      </div>
+
+      <div class="upload" style="margin-top:16px">
+        <p><strong>Or add a video you already have</strong></p>
+        <p class="hint">MP4 or MOV, up to about 60 seconds</p>
+        <label class="filelabel" for="vid">Choose a video</label>
+        <input type="file" id="vid" accept="video/*" capture="user">
+        <p class="hint" id="picked" aria-live="polite"></p>
+      </div>
+
+      <div class="care" style="margin-top:22px">
+        <h2>Non-urgent advice: about this prototype</h2>
+        <div class="care-body">
+          <p>This page is the patient side, built to show how the service would work. The vision agent behind it is real and running, and the results on the next screen are genuine assessments it produced.</p>
+          <p>This page is not yet connected to it, so your own video will not be scored here.</p>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:24px">
+        <button class="btn" data-go="scan">Continue</button>
+        <button class="btn btn-secondary" data-go="learn">Back</button>
+      </div>
+    </section>
+
+    <!-- SCAN -->
+    <section id="s-scan" hidden>
+      <h1>Checking your technique</h1>
+      <div class="scan">
+        <div class="bar"><i></i></div>
+        <p class="scanlog" id="scanlog">Reading frames</p>
+        <p class="hint">This usually takes under a minute. Do not close this page.</p>
+      </div>
+    </section>
+
+    <!-- RESULT -->
+    <section id="s-result" hidden>
+      <h1>Your technique report</h1>
+      <p class="lede" style="margin-top:12px">Four real assessments from the vision agent. Tap to compare.</p>
+
+      <div class="cases" id="cases" role="group" aria-label="Assessments" style="margin-top:18px"></div>
+
+      <div id="verdict" class="verdict" style="margin-top:14px"></div>
+
+      <div class="tally" id="tally" style="margin-top:18px"></div>
+
+      <h2 style="margin-top:26px">Step by step</h2>
+      <ul class="results" id="rows" style="margin-top:10px"></ul>
+
+      <div id="fixes" style="margin-top:22px;display:flex;flex-direction:column;gap:16px"></div>
+
+      <p class="meta" id="meta" style="margin-top:24px"></p>
+
+      <div class="btn-row" style="margin-top:26px">
+        <button class="btn btn-secondary" data-go="start">Start again</button>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>One Breath</strong> is a prototype.</p>
+    <p>It is not affiliated with, endorsed by, or connected to the NHS or any health service. It is not a medical device and must not be used for clinical decisions.</p>
+    <p>Vision analysis by viso.ai.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var STEPS=["Cap removed","Shaken","Held upright","Posture","Breathe out first",
+             "Lip seal","Press and breath together","Length of breath in","Breath hold","Breathe out away"];
+
+  var CASES=[
+    {id:"ITM-0005",chip:"All correct",v:"correct",head:"Correct technique",
+     blurb:"All ten steps done properly. There is nothing you need to change.",
+     marks:["ok","ok","ok","ok","ok","ok","ok","ok","ok","ok"],
+     measures:{6:"0.1s gap",7:"5.5s"},counts:[10,0,0],fixes:[],
+     meta:"Press to breath gap measured at <strong>0.1 seconds</strong> against a 0.5 second limit. Breath in held for <strong>5.5 seconds</strong> against a 3 second minimum."},
+
+    {id:"ITM-0002",chip:"Press timing",v:"incorrect",head:"One thing to fix",
+     blurb:"Nine steps were right. Your press was out of time with your breath.",
+     marks:["ok","ok","ok","ok","ok","ok","bad","ok","ok","ok"],
+     measures:{6:"gap too wide"},counts:[9,1,0],
+     fixes:[{t:"Press as you start to breathe in",
+       p:["You pressed the canister and then started breathing in a moment later, so most of the dose hit the back of your throat instead of reaching your lungs.",
+          "Next time, start the breath and press at the same instant. Think of it as one movement, not two."]}],
+     meta:"Recorded as <strong>step 7, coordination</strong>. This is the most common error with a pressurised inhaler."},
+
+    {id:"ITM-0001",chip:"No breath out",v:"incorrect",head:"One thing to fix",
+     blurb:"Nine steps were right. You did not breathe out before taking the dose.",
+     marks:["ok","ok","ok","ok","bad","ok","ok","ok","ok","ok"],
+     measures:{},counts:[9,1,0],
+     fixes:[{t:"Breathe out before the dose",
+       p:["You brought the inhaler straight to your mouth without emptying your lungs first. With your lungs already part full there is less room to draw the medicine in.",
+          "Breathe all the way out, turning your head away from the inhaler, and only then bring it to your lips."]}],
+     meta:"Recorded as <strong>step 5, breathe out before the dose</strong>."},
+
+    {id:"ITM-0004",chip:"Could not finish",v:"incomplete",head:"Check could not be finished",
+     blurb:"Nothing was wrong with the eight steps it could see. Two were hidden, so it will not call this correct.",
+     marks:["ok","ok","ok","ok","ok","ok","wait","wait","ok","ok"],
+     measures:{6:"not measurable",7:"not measurable"},counts:[8,0,2],
+     fixes:[{t:"Film it again with your hands clear of your chest",
+       p:["Your arm covered your chest through the dose, so the press timing and the length of your breath could not be measured.",
+          "Nothing in this attempt looked wrong. The check will not pass a step it could not see."]}],
+     meta:"Recorded as <strong>incomplete</strong>. A step that cannot be seen is never recorded as correct."}
+  ];
+
+  /* ---- Illustrated how-to ---- */
+  /* Head in profile, facing right. Mouth opening sits at about (80, 66). */
+  var SKULL='<path class="ln" d="M34 32C40 13 73 11 79 34L81 44L91 55L81 59L81 63"/>';
+  var JAW='<path class="ln" d="M81 70L78 79L52 89L48 106"/>';
+  var EYE='<circle class="fillblue" cx="71" cy="41" r="2.8"/>';
+  var LIPS='<path class="ln" d="M81 63q-3 3 0 7"/>';
+  var FACE=SKULL+JAW+EYE;
+  var FACE_SHUT=FACE+LIPS;
+
+  /* Inhaler held to the lips: mouthpiece left, canister up. */
+  var INH='<rect class="ln fillwhite" x="84" y="58" width="28" height="16" rx="4"/>'+
+          '<rect class="ln fillwhite" x="110" y="40" width="28" height="40" rx="6"/>'+
+          '<rect class="fillblue" x="116" y="21" width="16" height="20" rx="3"/>';
+
+  /* Inhaler on its own, centred. */
+  var SOLO='<rect class="ln fillwhite" x="44" y="60" width="28" height="16" rx="4"/>'+
+           '<rect class="ln fillwhite" x="70" y="42" width="28" height="40" rx="6"/>'+
+           '<rect class="fillblue" x="76" y="23" width="16" height="20" rx="3"/>';
+
+  function svg(inner){return '<svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">'+inner+'</svg>';}
+
+  var HOWTO=[
+    {t:"Take the cap off",d:"Check the mouthpiece is clear before it goes near your mouth.",
+     art:svg(SOLO+'<rect class="ln fillwhite a-cap" x="30" y="57" width="17" height="22" rx="4"/>')},
+
+    {t:"Shake it",d:"Three to five seconds, every time. The medicine settles between doses.",
+     art:svg('<g class="a-shake">'+SOLO+'</g>'+
+       '<path class="air" d="M18 40h14M18 80h14M112 40h14M112 80h14"/>')},
+
+    {t:"Hold it upright",d:"Canister on top, mouthpiece pointing down into your mouth. Never upside down.",
+     art:svg('<g class="a-flip">'+SOLO+'</g>')},
+
+    {t:"Sit or stand tall",d:"Head level or tipped slightly back. Do not tuck your chin to your chest.",
+     art:svg('<g class="a-tilt">'+FACE_SHUT+'</g>'+
+       '<path class="ln" d="M22 118c4-14 16-20 32-20s24 6 28 18"/>')},
+
+    {t:"Breathe out first",d:"All the way out, turning your head away from the inhaler.",
+     art:svg(FACE+'<g transform="translate(4,28)">'+INH+'</g>'+
+       '<path class="air a-puff" d="M79 68C66 78 60 92 60 110" stroke-dasharray="52"/>')},
+
+    {t:"Seal your lips",d:"Right around the mouthpiece. Not on your teeth, no gaps at the corners.",
+     art:svg('<path class="ln" d="M14 46C40 28 72 28 98 46"/>'+
+       '<path class="ln" d="M14 84C40 102 72 102 98 84"/>'+
+       '<g class="a-seal"><rect class="ln fillwhite" x="80" y="51" width="58" height="22" rx="5"/></g>')},
+
+    {t:"Press as you start to breathe in",d:"Not before, not after. Press and sip as one movement.",
+     art:svg(FACE+INH+
+       '<g class="a-press"><rect class="ln fillwhite" x="110" y="2" width="28" height="16" rx="8" transform="rotate(-10 124 10)"/></g>'+
+       '<path class="air a-in" d="M140 108C118 106 94 94 84 72" stroke-dasharray="70"/>'+
+       '<path class="airhead a-in" d="M84 70l9 3-3-9z"/>')},
+
+    {t:"Keep breathing in",d:"Slowly, for four to five seconds, with the inhaler still at your lips.",
+     art:svg(FACE+INH+
+       '<path class="air a-in2" d="M140 108C118 106 94 94 84 72" stroke-dasharray="70"/>'+
+       '<path class="airhead a-in2" d="M84 70l9 3-3-9z"/>'+
+       '<text x="8" y="115" font-size="14" font-weight="700" fill="#007f3b">4 to 5 seconds</text>')},
+
+    {t:"Hold your breath",d:"About ten seconds, or as long as is comfortable.",
+     art:svg(FACE_SHUT+
+       '<circle cx="118" cy="60" r="22" fill="none" stroke="#d8dde0" stroke-width="5"/>'+
+       '<circle class="a-sweep" cx="118" cy="60" r="22" fill="none" stroke="#007f3b" stroke-width="5" '+
+       'stroke-linecap="round" transform="rotate(-90 118 60)"/>'+
+       '<text x="118" y="66" text-anchor="middle" font-size="16" font-weight="700" fill="#007f3b">10s</text>')},
+
+    {t:"Breathe out away from it",d:"Not back into the mouthpiece.",
+     art:svg(FACE+'<g transform="translate(6,30)">'+INH+'</g>'+
+       '<path class="air a-puff" d="M84 68C93 80 93 97 86 114" stroke-dasharray="52"/>'+
+       '<path class="bad a-blink" d="M96 84l24 24M120 84l-24 24"/>')}
+  ];
+
+  (function buildHowto(){
+    var ul=document.getElementById("howto");
+    if(!ul) return;
+    HOWTO.forEach(function(s,i){
+      var li=document.createElement("li");
+      if(i===6) li.className="key";
+      var art=document.createElement("div");
+      art.className="art";
+      var im=document.createElement("img");
+      im.src="steps/s"+(i+1)+".jpg";
+      im.alt=s.t;
+      im.loading = i<2 ? "eager" : "lazy";
+      im.width=620; im.height=(i===2?414:620);
+      art.appendChild(im);
+      var txt=document.createElement("div");
+      txt.className="txt";
+      var n=document.createElement("span"); n.className="num"; n.textContent=String(i+1);
+      var box=document.createElement("div");
+      var b=document.createElement("b"); b.textContent=s.t;
+      var sm=document.createElement("small"); sm.textContent=s.d;
+      box.appendChild(b); box.appendChild(sm);
+      if(i===6){
+        var f=document.createElement("span"); f.className="flag";
+        f.textContent="Most people get this wrong";
+        box.appendChild(f);
+      }
+      txt.appendChild(n); txt.appendChild(box);
+      li.appendChild(art); li.appendChild(txt);
+      ul.appendChild(li);
+    });
+
+    var prev=document.getElementById("prev"),
+        next=document.getElementById("next"),
+        count=document.getElementById("count"),
+        pips=document.getElementById("pips"),
+        cards=ul.querySelectorAll("li"),
+        at=0;
+
+    HOWTO.forEach(function(_,i){
+      var d=document.createElement("i");
+      if(i===0) d.setAttribute("data-on","");
+      pips.appendChild(d);
+    });
+
+    function sync(){
+      count.textContent="Step "+(at+1)+" of "+HOWTO.length;
+      prev.disabled = at===0;
+      next.disabled = at===HOWTO.length-1;
+      Array.prototype.forEach.call(pips.children,function(d,i){
+        if(i===at) d.setAttribute("data-on",""); else d.removeAttribute("data-on");
+      });
+    }
+    function go(i){
+      at=Math.max(0,Math.min(HOWTO.length-1,i));
+      ul.scrollTo({left:cards[at].offsetLeft-ul.offsetLeft,behavior:"smooth"});
+      sync();
+    }
+    prev.addEventListener("click",function(){go(at-1);});
+    next.addEventListener("click",function(){go(at+1);});
+
+    var t=null;
+    ul.addEventListener("scroll",function(){
+      clearTimeout(t);
+      t=setTimeout(function(){
+        var mid=ul.scrollLeft+ul.clientWidth/2, best=0, bd=1e9;
+        Array.prototype.forEach.call(cards,function(c,i){
+          var d=Math.abs((c.offsetLeft-ul.offsetLeft)+c.clientWidth/2-mid);
+          if(d<bd){bd=d;best=i;}
+        });
+        if(best!==at){at=best;sync();}
+      },90);
+    });
+
+    ul.setAttribute("tabindex","0");
+    ul.addEventListener("keydown",function(e){
+      if(e.key==="ArrowRight"){e.preventDefault();go(at+1);}
+      if(e.key==="ArrowLeft"){e.preventDefault();go(at-1);}
+    });
+
+    sync();
+  })();
+
+  var CH={ok:"✓",bad:"✕",wait:"?"};
+  var ORDER=["start","learn","film","scan","result"];
+  var RAIL={start:"start",learn:"learn",film:"film",scan:"result",result:"result"};
+
+  function show(n){
+    ORDER.forEach(function(x){var e=document.getElementById("s-"+x); if(e) e.hidden=(x!==n);});
+    var lis=document.querySelectorAll("#rail li");
+    var cur=0;
+    Array.prototype.forEach.call(lis,function(li,i){
+      if(li.getAttribute("data-step")===RAIL[n]) cur=i;
+    });
+    Array.prototype.forEach.call(lis,function(li,i){
+      var dot=li.querySelector(".dot");
+      li.removeAttribute("data-done"); li.removeAttribute("data-on");
+      if(i<cur){li.setAttribute("data-done",""); dot.textContent="✓";}
+      else{dot.textContent=String(i+1); if(i===cur) li.setAttribute("data-on","");}
+    });
+    window.scrollTo(0,0);
+    if(n==="scan") runScan();
+  }
+
+  var LINES=["Reading frames","Finding the inhaler","Timing the press","Measuring the breath in","Writing your report"];
+  function runScan(){
+    var i=0,log=document.getElementById("scanlog");
+    log.textContent=LINES[0];
+    var t=setInterval(function(){
+      i++;
+      if(i<LINES.length){log.textContent=LINES[i];}
+      else{clearInterval(t);show("result");}
+    },640);
+  }
+
+  function render(idx){
+    var c=CASES[idx];
+
+    Array.prototype.forEach.call(document.querySelectorAll("#cases button"),function(b,i){
+      b.setAttribute("aria-pressed", i===idx?"true":"false");
+    });
+
+    var v=document.getElementById("verdict");
+    v.className="verdict v-"+c.v;
+    v.innerHTML='<div class="head"></div><div class="body"><p></p></div>';
+    v.querySelector(".head").textContent=c.head;
+    v.querySelector(".body p").textContent=c.blurb;
+
+    var labels=["Steps correct","Steps to fix","Could not see"];
+    var tal=document.getElementById("tally"); tal.innerHTML="";
+    c.counts.forEach(function(n,i){
+      var d=document.createElement("div");
+      var b=document.createElement("b"); b.textContent=String(n);
+      var s=document.createElement("small"); s.textContent=labels[i];
+      d.appendChild(b); d.appendChild(s); tal.appendChild(d);
+    });
+
+    var rows=document.getElementById("rows"); rows.innerHTML="";
+    STEPS.forEach(function(name,i){
+      var m=c.marks[i];
+      var li=document.createElement("li");
+
+      var mk=document.createElement("span");
+      mk.className="mark m-"+m; mk.textContent=CH[m]; mk.setAttribute("aria-hidden","true");
+
+      var mid=document.createElement("span");
+      var nm=document.createElement("span");
+      nm.className="name"; nm.textContent=(i+1)+". "+name;
+      if(m!=="ok") nm.style.fontWeight="700";
+      mid.appendChild(nm);
+      var em=document.createElement("em");
+      em.textContent = m==="ok" ? "Correct" : (m==="bad" ? "Needs fixing" : "Could not be seen");
+      mid.appendChild(em);
+
+      var me=document.createElement("span");
+      me.className="measure"; me.textContent=c.measures[i]||"";
+
+      li.appendChild(mk); li.appendChild(mid); li.appendChild(me);
+      rows.appendChild(li);
+    });
+
+    var fx=document.getElementById("fixes"); fx.innerHTML="";
+    c.fixes.forEach(function(f){
+      var wrap=document.createElement("div");
+      wrap.className="care care-urgent";
+      var h=document.createElement("h2"); h.textContent="What to change: "+f.t;
+      var body=document.createElement("div"); body.className="care-body";
+      f.p.forEach(function(txt){var p=document.createElement("p"); p.textContent=txt; body.appendChild(p);});
+      wrap.appendChild(h); wrap.appendChild(body); fx.appendChild(wrap);
+    });
+
+    document.getElementById("meta").innerHTML =
+      "Assessment <strong>"+c.id+"</strong>. "+c.meta+" Produced by the One Breath vision agent running on viso.ai.";
+  }
+
+  var cases=document.getElementById("cases");
+  CASES.forEach(function(c,i){
+    var b=document.createElement("button");
+    b.type="button"; b.textContent=c.chip;
+    b.setAttribute("aria-pressed", i===0?"true":"false");
+    b.addEventListener("click",function(){render(i);});
+    cases.appendChild(b);
+  });
+
+  document.addEventListener("click",function(e){
+    var t=e.target.closest("[data-go]");
+    if(t) show(t.getAttribute("data-go"));
+  });
+
+  var vid=document.getElementById("vid");
+  if(vid) vid.addEventListener("change",function(){
+    var f=vid.files&&vid.files[0];
+    document.getElementById("picked").textContent=f?("Added: "+f.name):"";
+  });
+
+  /* ---- Camera ---- */
+  (function camera(){
+    var startBtn=document.getElementById("camstart");
+    var panel=document.getElementById("campanel");
+    var prev=document.getElementById("campreview");
+    var recBtn=document.getElementById("camrec");
+    var err=document.getElementById("camerr");
+    if(!startBtn) return;
+    var stream=null, rec=null, chunks=[], timer=null;
+
+    startBtn.addEventListener("click",function(){
+      err.textContent="Asking for camera access...";
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+        err.textContent="This browser does not offer camera access to this page. Use the upload below.";
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280}},audio:true})
+        .then(function(s){
+          stream=s; prev.srcObject=s; prev.play();
+          panel.hidden=false; startBtn.hidden=true; err.textContent="";
+        })
+        .catch(function(e){
+          var name=(e&&e.name)||"Error";
+          var msg={
+            NotAllowedError:"Camera access was refused. If you did not see a prompt, this page is not allowed to use the camera here.",
+            NotFoundError:"No camera found on this device.",
+            NotReadableError:"The camera is in use by another app.",
+            SecurityError:"The camera is blocked for this page."
+          }[name]||("Camera unavailable: "+name+(e&&e.message?" - "+e.message:""));
+          err.textContent=msg+" Use the upload below instead.";
+        });
+    });
+
+    recBtn.addEventListener("click",function(){
+      if(!stream) return;
+      if(rec&&rec.state==="recording"){ rec.stop(); return; }
+      chunks=[];
+      try{ rec=new MediaRecorder(stream); }
+      catch(e){ err.textContent="This browser cannot record video here. Use the upload below."; return; }
+      rec.ondataavailable=function(ev){ if(ev.data&&ev.data.size) chunks.push(ev.data); };
+      rec.onstop=function(){
+        clearInterval(timer);
+        prev.parentNode.removeAttribute("data-rec");
+        recBtn.textContent="Start recording";
+        var blob=new Blob(chunks,{type:rec.mimeType||"video/webm"});
+        document.getElementById("picked").textContent=
+          "Recorded "+Math.round(blob.size/1024)+" KB. Ready to check.";
+        stream.getTracks().forEach(function(t){t.stop();});
+        stream=null; panel.hidden=true; startBtn.hidden=false; startBtn.textContent="Record again";
+      };
+      rec.start();
+      prev.parentNode.setAttribute("data-rec","");
+      var n=0;
+      recBtn.textContent="Stop recording (0s)";
+      timer=setInterval(function(){ n++; recBtn.textContent="Stop recording ("+n+"s)"; if(n>=45) rec.stop(); },1000);
+    });
+  })();
+
+  render(0);
+  show("start");
+})();
+</script>
+
+</body>
+</html>
