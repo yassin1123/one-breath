@@ -926,7 +926,15 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
       if(!stream) return;
       if(rec&&rec.state==="recording"){ rec.stop(); return; }
       chunks=[];
-      try{ rec=new MediaRecorder(stream); }
+      /* Prefer mp4: it is the container the vision service reads most readily.
+         Chrome on desktop and Safari can produce it; elsewhere this falls
+         through to the browser's own choice, which is usually WebM. */
+      var want=["video/mp4","video/mp4;codecs=avc1","video/webm;codecs=vp9,opus","video/webm"];
+      var pick=null;
+      for(var w=0;w<want.length;w++){
+        if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(want[w])){pick=want[w];break;}
+      }
+      try{ rec=pick?new MediaRecorder(stream,{mimeType:pick}):new MediaRecorder(stream); }
       catch(e){ err.textContent="This browser cannot record video here. Use the upload below."; return; }
       rec.ondataavailable=function(ev){ if(ev.data&&ev.data.size) chunks.push(ev.data); };
       rec.onstop=function(){
