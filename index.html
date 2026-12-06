@@ -797,10 +797,12 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
       head: v==="correct" ? "Correct technique"
            : v==="incorrect" ? (bad===1?"One thing to fix":bad+" things to fix")
            : "Check could not be finished",
-      blurb: ai.summary ? String(ai.summary)
-           : (v==="correct" ? "All ten steps done properly. There is nothing you need to change."
-           : v==="incorrect" ? good+" steps were right. The ones marked below need changing."
-           : "Some steps could not be seen, so this will not be recorded as correct."),
+      /* ai.summary is a full markdown report meant for the board, not a line of
+         patient-facing prose, so say it plainly here instead. */
+      blurb: v==="correct" ? "All ten steps done properly. There is nothing you need to change."
+           : v==="incorrect" ? (good+" steps were right. The ones marked below need changing.")
+           : (good+" steps were right and "+unseen+(unseen===1?" could":" could")+" not be seen. "+
+              "A step the check cannot see is never recorded as correct."),
       marks:marks, measures:measures, counts:[good,bad,unseen], fixes:fixes,
       meta: meta.join(" ")
     };
