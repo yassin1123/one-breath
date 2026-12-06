@@ -127,6 +127,7 @@ main .wrap{padding-block:30px 48px;display:flex;flex-direction:column;gap:24px}
 .care{border-radius:4px;overflow:hidden}
 .care > h2,.care > h3{background:var(--blue);color:var(--white);padding:14px 18px;font-size:1.3rem}
 .care-urgent > h2{background:var(--red)}
+.care-unseen > h2{background:var(--warm-yellow);color:var(--black)}
 .care-body{border:1px solid var(--grey-4);border-top:0;padding:18px;display:flex;flex-direction:column;gap:12px}
 
 /* Warning callout */
@@ -405,24 +406,26 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
 
     <!-- RESULT -->
     <section id="s-result" hidden>
-      <h1>Your technique report</h1>
-      <p class="lede" style="margin-top:12px">Four real assessments from the vision agent. Tap to compare.</p>
+      <h1 id="res-title">Your result</h1>
+      <p class="lede" id="res-lede" style="margin-top:12px" hidden></p>
 
-      <div class="cases" id="cases" role="group" aria-label="Assessments" style="margin-top:18px"></div>
+      <div class="cases" id="cases" role="group" aria-label="Assessments" style="margin-top:18px" hidden></div>
 
-      <div id="verdict" class="verdict" style="margin-top:14px"></div>
+      <div id="verdict" class="verdict" style="margin-top:18px"></div>
 
-      <div class="tally" id="tally" style="margin-top:18px"></div>
+      <div id="fixes" style="margin-top:20px;display:flex;flex-direction:column;gap:16px"></div>
 
-      <h2 style="margin-top:26px">Step by step</h2>
-      <ul class="results" id="rows" style="margin-top:10px"></ul>
+      <div class="tally" id="tally" style="margin-top:22px"></div>
 
-      <div id="fixes" style="margin-top:22px;display:flex;flex-direction:column;gap:16px"></div>
+      <h2 style="margin-top:28px">Every step it checked</h2>
+      <p class="hint" id="rows-note" style="margin-top:4px"></p>
+      <ul class="results" id="rows" style="margin-top:12px"></ul>
 
       <p class="meta" id="meta" style="margin-top:24px"></p>
 
       <div class="btn-row" style="margin-top:26px">
-        <button class="btn btn-secondary" data-go="start">Start again</button>
+        <button class="btn" id="res-again" data-go="film">Check another puff</button>
+        <button class="btn btn-secondary" data-go="start">Back to the start</button>
       </div>
     </section>
 
@@ -644,6 +647,30 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
   })();
 
   var CH={ok:"✓",bad:"✕",wait:"?"};
+
+  /* The result screen belongs to the person who just filmed. The stored
+     assessments are only shown when someone explicitly asks to see an example. */
+  function setResultMode(live){
+    var title=document.getElementById("res-title");
+    var lede=document.getElementById("res-lede");
+    var chips=document.getElementById("cases");
+    var note=document.getElementById("rows-note");
+    var again=document.getElementById("res-again");
+    if(live){
+      title.textContent="Your result";
+      lede.hidden=true;
+      chips.hidden=true;
+      note.textContent="All ten steps, as the check saw them in your video.";
+      again.hidden=false;
+    }else{
+      title.textContent="Example results";
+      lede.hidden=false;
+      lede.textContent="Four real assessments the vision agent produced. Tap one to see how it reads a video.";
+      chips.hidden=false;
+      note.textContent="All ten steps, as the check saw them in this video.";
+      again.hidden=true;
+    }
+  }
   var ORDER=["start","learn","film","scan","result"];
   var RAIL={start:"start",learn:"learn",film:"film",scan:"result",result:"result"};
 
@@ -769,7 +796,7 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
           if(m==="bad" && a.evidence) lines.push(String(a.evidence));
           if(m==="wait" && a.not_judgeable_reason) lines.push(String(a.not_judgeable_reason));
           if(a.patient_guidance) lines.push(String(a.patient_guidance));
-          if(lines.length) fixes.push({t:String(a.step_name||STEPS[i]), p:lines});
+          if(lines.length) fixes.push({kind:m, n:i+1, t:String(a.step_name||STEPS[i]), p:lines});
         }
       }
     }
@@ -799,10 +826,15 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
            : "Check could not be finished",
       /* ai.summary is a full markdown report meant for the board, not a line of
          patient-facing prose, so say it plainly here instead. */
-      blurb: v==="correct" ? "All ten steps done properly. There is nothing you need to change."
-           : v==="incorrect" ? (good+" steps were right. The ones marked below need changing.")
-           : (good+" steps were right and "+unseen+(unseen===1?" could":" could")+" not be seen. "+
-              "A step the check cannot see is never recorded as correct."),
+      blurb: v==="correct"
+             ? "You did all ten steps properly. There is nothing you need to change."
+           : v==="incorrect"
+             ? ("You did "+good+" of the ten steps properly. "+
+                (bad===1?"One step needs changing, and it is explained below."
+                        :bad+" steps need changing, and they are explained below."))
+             : ("You did "+good+" of the ten steps properly. The check could not see "+
+                (unseen===1?"one step":unseen+" steps")+
+                ", so it will not record this as correct. Filming it again usually fixes that."),
       marks:marks, measures:measures, counts:[good,bad,unseen], fixes:fixes,
       meta: meta.join(" ")
     };
@@ -812,11 +844,14 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
 
     CASES.unshift(live);
     rebuildChips();
+  setResultMode(false);
+    setResultMode(true);
     render(0);
     rawPanel(r);
   }
 
   function showFallback(why){
+    setResultMode(false);
     var note=document.getElementById("livenote");
     if(!note){
       note=document.createElement("div");
@@ -907,8 +942,12 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
     var fx=document.getElementById("fixes"); fx.innerHTML="";
     c.fixes.forEach(function(f){
       var wrap=document.createElement("div");
-      wrap.className="care care-urgent";
-      var h=document.createElement("h2"); h.textContent="What to change: "+f.t;
+      var unseen = f.kind==="wait";
+      wrap.className = unseen ? "care care-unseen" : "care care-urgent";
+      var h=document.createElement("h2");
+      h.textContent = unseen
+        ? ("Step "+(f.n||"")+" could not be checked: "+f.t)
+        : ("What to change: "+f.t);
       var body=document.createElement("div"); body.className="care-body";
       f.p.forEach(function(txt){var p=document.createElement("p"); p.textContent=txt; body.appendChild(p);});
       wrap.appendChild(h); wrap.appendChild(body); fx.appendChild(wrap);
@@ -923,7 +962,10 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
 
   document.addEventListener("click",function(e){
     var t=e.target.closest("[data-go]");
-    if(t) show(t.getAttribute("data-go"));
+    if(!t) return;
+    var to=t.getAttribute("data-go");
+    if(to==="result"){ setResultMode(false); render(0); }
+    show(to);
   });
 
   var vid=document.getElementById("vid");
