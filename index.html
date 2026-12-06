@@ -681,7 +681,15 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
   /* ---- The real round trip ----
      Up to the Apps Script, into the watched Drive folder, through the Viso
      agent, back out through the webhook, and down to us on the next poll. */
+  var MAX_BYTES = 30 * 1024 * 1024;   // the backend takes roughly 50MB once base64 has inflated it
+
   function realScan(log){
+    if(clip.blob.size > MAX_BYTES){
+      show("result");
+      showFallback("That video is "+Math.round(clip.blob.size/1048576)+
+        " MB, which is too large to send. Record a shorter clip, or film at a lower quality setting.");
+      return;
+    }
     log.textContent="Uploading your video";
 
     toBase64(clip.blob).then(function(b64){
