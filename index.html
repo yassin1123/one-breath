@@ -741,39 +741,72 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
       });
   }
 
-  /* Viso's payload shape is set by the agent's output fields, so read it
-     defensively: take what we recognise, and show the rest as it came. */
+  /* The agent's payload: aiResult.activities carries one entry per step, with
+     result, evidence, patient_guidance and the two measurements. */
   function showLive(r){
-    var res=r.result||{};
-    var marks=[],measures={},good=0,bad=0,unseen=0;
-    var steps=res.steps||res.items||res.fields||null;
+    var res  = r.result || {};
+    var ai   = res.aiResult || {};
+    var md   = ai.metadata || {};
+    var acts = ai.activities || [];
+
+    var byStep = {};
+    acts.forEach(function(a){ byStep[Number(a.step_number)] = a; });
+
+    var marks=[], measures={}, fixes=[], good=0, bad=0, unseen=0;
 
     for(var i=0;i<10;i++){
-      var st=steps&&(steps[i]||steps[String(i+1)]||steps["step_"+(i+1)]);
-      var m="wait";
-      if(st){
-        var val=(typeof st==="string")?st:(st.verdict||st.result||st.value||st.status||"");
-        val=String(val).toLowerCase();
-        if(/correct|pass|yes|true|ok/.test(val)) m="ok";
-        else if(/incorrect|fail|no|false|wrong/.test(val)) m="bad";
-        if(st && st.measure) measures[i]=String(st.measure);
-      }
+      var a = byStep[i+1];
+      var verdict = a ? String(a.result||"").toLowerCase() : "";
+      var m = verdict==="correct" ? "ok" : (verdict==="incorrect" ? "bad" : "wait");
       marks.push(m);
       if(m==="ok") good++; else if(m==="bad") bad++; else unseen++;
+
+      if(a){
+        if(i===6 && a.timing_gap_seconds!=null) measures[i]=a.timing_gap_seconds+"s gap";
+        if(i===7 && a.mouthpiece_dwell_seconds!=null) measures[i]=a.mouthpiece_dwell_seconds+"s";
+        if(m!=="ok"){
+          var lines=[];
+          if(m==="bad" && a.evidence) lines.push(String(a.evidence));
+          if(m==="wait" && a.not_judgeable_reason) lines.push(String(a.not_judgeable_reason));
+          if(a.patient_guidance) lines.push(String(a.patient_guidance));
+          if(lines.length) fixes.push({t:String(a.step_name||STEPS[i]), p:lines});
+        }
+      }
     }
 
-    var v = unseen ? "incomplete" : (bad ? "incorrect" : "correct");
+    // Prefer the agent's own counts where it gave them.
+    if(typeof md.steps_correct_count==="number")       good   = md.steps_correct_count;
+    if(typeof md.steps_incorrect_count==="number")     bad    = md.steps_incorrect_count;
+    if(typeof md.steps_not_judgeable_count==="number") unseen = md.steps_not_judgeable_count;
+
+    var col = String(md.overall_verdict || ai.moveToColumn || (res.item&&res.item.column) || "").toLowerCase();
+    var v = col.indexOf("incomplete")>-1 ? "incomplete"
+          : col.indexOf("incorrect")>-1  ? "incorrect"
+          : col.indexOf("correct")>-1    ? "correct"
+          : (unseen ? "incomplete" : (bad ? "incorrect" : "correct"));
+
+    var meta = [];
+    if(md.timing_gap_seconds!=null)
+      meta.push("Press to breath gap measured at <strong>"+esc(md.timing_gap_seconds)+" seconds</strong> against a 0.5 second limit.");
+    if(md.mouthpiece_dwell_seconds!=null)
+      meta.push("Mouthpiece held for <strong>"+esc(md.mouthpiece_dwell_seconds)+" seconds</strong> against a 3 second minimum.");
+
     var live={
-      id:r.ref, chip:"Your attempt", v:v,
+      id: (res.item&&res.item.number) || r.ref,
+      chip:"Your attempt", v:v,
       head: v==="correct" ? "Correct technique"
            : v==="incorrect" ? (bad===1?"One thing to fix":bad+" things to fix")
            : "Check could not be finished",
-      blurb: v==="correct" ? "All ten steps done properly. There is nothing you need to change."
+      blurb: ai.summary ? String(ai.summary)
+           : (v==="correct" ? "All ten steps done properly. There is nothing you need to change."
            : v==="incorrect" ? good+" steps were right. The ones marked below need changing."
-           : "Some steps could not be seen, so this will not be recorded as correct.",
-      marks:marks, measures:measures, counts:[good,bad,unseen], fixes:[],
-      meta:"Returned by the vision agent"+(r.status?(" as <strong>"+esc(r.status)+"</strong>"):"")+"."
+           : "Some steps could not be seen, so this will not be recorded as correct."),
+      marks:marks, measures:measures, counts:[good,bad,unseen], fixes:fixes,
+      meta: meta.join(" ")
     };
+
+    var note=document.getElementById("livenote");
+    if(note) note.parentNode.removeChild(note);
 
     CASES.unshift(live);
     rebuildChips();
@@ -880,7 +913,8 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
     });
 
     document.getElementById("meta").innerHTML =
-      "Assessment <strong>"+c.id+"</strong>. "+c.meta+" Produced by the One Breath vision agent running on viso.ai.";
+      "Assessment <strong>"+esc(c.id)+"</strong>. "+(c.meta?c.meta+" ":"")+
+      "Produced by the One Breath vision agent running on viso.ai.";
   }
 
   rebuildChips();
