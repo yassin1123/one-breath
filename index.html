@@ -831,10 +831,11 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
           : (unseen ? "incomplete" : (bad ? "incorrect" : "correct"));
 
     var meta = [];
+    function secs(n){ return esc(n) + (Number(n)===1 ? " second" : " seconds"); }
     if(md.timing_gap_seconds!=null)
-      meta.push("Press to breath gap measured at <strong>"+esc(md.timing_gap_seconds)+" seconds</strong> against a 0.5 second limit.");
+      meta.push("Press to breath gap measured at <strong>"+secs(md.timing_gap_seconds)+"</strong> against a 0.5 second limit.");
     if(md.mouthpiece_dwell_seconds!=null)
-      meta.push("Breath in measured at <strong>"+esc(md.mouthpiece_dwell_seconds)+" seconds</strong> against a 3 to 8 second range.");
+      meta.push("Breath in measured at <strong>"+secs(md.mouthpiece_dwell_seconds)+"</strong> against a 3 to 8 second range.");
 
     var live={
       id: (res.item&&res.item.number) || r.ref,
