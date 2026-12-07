@@ -135,6 +135,17 @@ main .wrap{padding-block:30px 48px;display:flex;flex-direction:column;gap:24px}
 .warn strong{font-size:1.2rem}
 
 .inset{border-left:10px solid var(--grey-3);padding:4px 0 4px 18px;display:flex;flex-direction:column;gap:9px}
+.exp{border-top:1px solid var(--grey-4);border-bottom:1px solid var(--grey-4)}
+.exp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;
+  padding:14px 2px;color:var(--blue);font-weight:600;font-size:1.05rem}
+.exp>summary::-webkit-details-marker{display:none}
+.exp>summary::before{content:"";flex:0 0 auto;border:solid currentColor;border-width:0 2px 2px 0;
+  padding:3.5px;transform:rotate(-45deg);margin-left:2px;transition:transform .12s ease}
+.exp[open]>summary::before{transform:rotate(45deg)}
+.exp>summary:hover{color:var(--dark-blue)}
+.exp>summary:focus-visible{outline:none;background:var(--yellow);color:var(--black);
+  box-shadow:0 4px 0 var(--black)}
+.exp-body{padding:2px 0 20px}
 
 /* Illustrated steps, as a swipeable track */
 .steps{
@@ -273,7 +284,8 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 }
 .cases button[aria-pressed=true]{border-color:var(--blue);color:var(--white);background:var(--blue)}
 
-.meta{border-top:1px solid var(--grey-4);padding-top:16px;font-size:.92rem;color:var(--grey-1)}
+.meta{font-size:.92rem;color:var(--grey-1)}
+#s-result .meta{border-top:0;padding-top:0}
 .meta strong{color:var(--black)}
 
 footer{background:var(--grey-5);border-top:4px solid var(--blue);margin-top:10px}
@@ -417,10 +429,14 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
 
       <div class="tally" id="tally" style="margin-top:22px"></div>
 
-      <h2 style="margin-top:28px">Every step it checked</h2>
-      <p class="hint" id="rows-note" style="margin-top:4px"></p>
-      <ul class="results" id="rows" style="margin-top:12px"></ul>
-      <p class="inset" id="unseen-note" style="margin-top:16px" hidden></p>
+      <details class="exp" style="margin-top:26px">
+        <summary>See all ten steps</summary>
+        <div class="exp-body">
+          <p class="hint" id="rows-note"></p>
+          <ul class="results" id="rows" style="margin-top:12px"></ul>
+          <p class="inset" id="unseen-note" style="margin-top:18px" hidden></p>
+        </div>
+      </details>
 
       <p class="meta" id="meta" style="margin-top:24px"></p>
 
