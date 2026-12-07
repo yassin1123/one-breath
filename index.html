@@ -420,6 +420,7 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
       <h2 style="margin-top:28px">Every step it checked</h2>
       <p class="hint" id="rows-note" style="margin-top:4px"></p>
       <ul class="results" id="rows" style="margin-top:12px"></ul>
+      <p class="inset" id="unseen-note" style="margin-top:16px" hidden></p>
 
       <p class="meta" id="meta" style="margin-top:24px"></p>
 
@@ -779,7 +780,7 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
     var byStep = {};
     acts.forEach(function(a){ byStep[Number(a.step_number)] = a; });
 
-    var marks=[], measures={}, fixes=[], good=0, bad=0, unseen=0;
+    var marks=[], measures={}, fixes=[], unseenNames=[], good=0, bad=0, unseen=0;
 
     for(var i=0;i<10;i++){
       var a = byStep[i+1];
@@ -791,13 +792,14 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
       if(a){
         if(i===6 && a.timing_gap_seconds!=null) measures[i]=a.timing_gap_seconds+"s gap";
         if(i===7 && a.mouthpiece_dwell_seconds!=null) measures[i]=a.mouthpiece_dwell_seconds+"s";
-        if(m!=="ok"){
-          var lines=[];
-          if(m==="bad" && a.evidence) lines.push(String(a.evidence));
-          if(m==="wait" && a.not_judgeable_reason) lines.push(String(a.not_judgeable_reason));
-          if(a.patient_guidance) lines.push(String(a.patient_guidance));
-          if(lines.length) fixes.push({kind:m, n:i+1, t:String(a.step_name||STEPS[i]), p:lines});
+        /* Only a step actually done wrong gets a card, and only the sentence
+           written for the patient. The agent's evidence is clinician detail
+           and belongs nowhere near this page. */
+        if(m==="bad"){
+          var line = a.patient_guidance || a.evidence;
+          if(line) fixes.push({n:i+1, t:String(a.step_name||STEPS[i]), p:[String(line)]});
         }
+        if(m==="wait") unseenNames.push(String(a.step_name||STEPS[i]).toLowerCase());
       }
     }
 
@@ -816,7 +818,7 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
     if(md.timing_gap_seconds!=null)
       meta.push("Press to breath gap measured at <strong>"+esc(md.timing_gap_seconds)+" seconds</strong> against a 0.5 second limit.");
     if(md.mouthpiece_dwell_seconds!=null)
-      meta.push("Mouthpiece held for <strong>"+esc(md.mouthpiece_dwell_seconds)+" seconds</strong> against a 3 second minimum.");
+      meta.push("Breath in measured at <strong>"+esc(md.mouthpiece_dwell_seconds)+" seconds</strong> against a 3 to 8 second range.");
 
     var live={
       id: (res.item&&res.item.number) || r.ref,
@@ -829,13 +831,12 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
       blurb: v==="correct"
              ? "You did all ten steps properly. There is nothing you need to change."
            : v==="incorrect"
-             ? ("You did "+good+" of the ten steps properly. "+
-                (bad===1?"One step needs changing, and it is explained below."
-                        :bad+" steps need changing, and they are explained below."))
-             : ("You did "+good+" of the ten steps properly. The check could not see "+
-                (unseen===1?"one step":unseen+" steps")+
-                ", so it will not record this as correct. Filming it again usually fixes that."),
+             ? (bad===1 ? (good+" of the ten steps were right. One needs changing.")
+                        : (good+" of the ten steps were right. "+bad+" need changing."))
+             : ("Nothing you did looked wrong. The check could not see "+
+                (unseen===1?"one of the steps":unseen+" of the steps")+", so it will not record this as correct."),
       marks:marks, measures:measures, counts:[good,bad,unseen], fixes:fixes,
+      unseenNames:unseenNames,
       meta: meta.join(" ")
     };
 
@@ -939,19 +940,30 @@ footer .wrap{padding-block:24px 40px;display:flex;flex-direction:column;gap:9px;
       rows.appendChild(li);
     });
 
-    var fx=document.getElementById("fixes"); fx.innerHTML="";
+    /* The guidance belongs in the verdict card. A second red box repeating the
+       same news is noise. */
+    var vbody=v.querySelector(".body");
     c.fixes.forEach(function(f){
-      var wrap=document.createElement("div");
-      var unseen = f.kind==="wait";
-      wrap.className = unseen ? "care care-unseen" : "care care-urgent";
-      var h=document.createElement("h2");
-      h.textContent = unseen
-        ? ("Step "+(f.n||"")+" could not be checked: "+f.t)
-        : ("What to change: "+f.t);
-      var body=document.createElement("div"); body.className="care-body";
-      f.p.forEach(function(txt){var p=document.createElement("p"); p.textContent=txt; body.appendChild(p);});
-      wrap.appendChild(h); wrap.appendChild(body); fx.appendChild(wrap);
+      var st=document.createElement("p");
+      var b=document.createElement("strong");
+      b.textContent=f.t+". ";
+      st.appendChild(b);
+      st.appendChild(document.createTextNode(f.p[0]));
+      vbody.appendChild(st);
     });
+    document.getElementById("fixes").innerHTML="";
+
+    /* Steps the check could not see are said once, quietly, below the list.
+       They are not the person's mistake and should not look like one. */
+    var un=document.getElementById("unseen-note");
+    if(un){
+      var names=c.unseenNames||[];
+      if(names.length){
+        un.hidden=false;
+        un.textContent = (names.length===1 ? "One step could not be checked: " : names.length+" steps could not be checked: ")+
+          names.join(", ")+". A step the check cannot see is never recorded as correct. Filming again with your hands and face clearly in shot usually fixes it.";
+      } else { un.hidden=true; un.textContent=""; }
+    }
 
     document.getElementById("meta").innerHTML =
       "Assessment <strong>"+esc(c.id)+"</strong>. "+(c.meta?c.meta+" ":"")+
